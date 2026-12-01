@@ -1,6 +1,7 @@
 ## *Compiler Design Using Java&reg;: An Object-Oriented Approach (Fifth Edition)*
 
-<img align="left" src="https://image-hub-cloud.lightningsource.com/2011-04-01/Images/front_cover/x200/sku/1734139145.jpg?viewkey=6bbcbb6e85814cea335281fcf8641ae0789cd7f7c7695751eb755bee297f3440" alt="Image of Book Cover">
+<!-- img align="left" src="https://image-hub-cloud.lightningsource.com/2011-04-01/Images/front_cover/x200/sku/1734139145.jpg?viewkey=6bbcbb6e85814cea335281fcf8641ae0789cd7f7c7695751eb755bee297f3440" alt="Image of Book Cover" -->
+<img align="left" src="Cover.jpg" width=190, height=234 alt="Image of Book Cover">
 
 This repository contains handouts, PowerPoint slides, and Java source files to accompany
 the book *Compiler Design Using Java&reg;: An Object-Oriented Approach* (Fifth Edition)
