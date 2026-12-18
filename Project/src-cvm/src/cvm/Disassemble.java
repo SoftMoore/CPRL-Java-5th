@@ -42,7 +42,7 @@ public class Disassemble
      */
     public static void disassemble(String fileName) throws IOException
       {
-        var codeFile = new FileInputStream(fileName);
+        var codeFile = new BufferedInputStream(new FileInputStream(fileName));
 
         int suffixIndex = fileName.lastIndexOf(SUFFIX);
         var baseName = fileName.substring(0, suffixIndex);

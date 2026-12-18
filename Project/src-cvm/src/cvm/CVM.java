@@ -49,7 +49,7 @@ public class CVM
 
     // heap pointer (address of the top of the heap)
     private int hp;
-    
+
     // GETEOF byte status for System.in
     private byte eofFlag = 0;
 
@@ -207,7 +207,7 @@ public class CVM
         if (hp < memory.length)
           {
             out.println(".............................................. heap");
-        
+
             out.println("HP -> " + String.format("%4s", hp) + ": " + memory[hp]);
             for (int memAddr2 = hp + 1; memAddr2 < memory.length; ++memAddr2)
               {
@@ -550,7 +550,7 @@ public class CVM
     private void copyStringToHeap(int strAddress)
       {
         var strLength = getIntAtAddr(strAddress);
-        
+
         // allocate space on the heap for the sequence of characters
         heapAlloc(Constants.BYTES_PER_CHAR*strLength);
 
@@ -751,7 +751,7 @@ public class CVM
           {
             // use System.in temporarily to read one byte from stdin
             int byteValue = System.in.read();
-            
+
             if (byteValue == EOF)
               {
                 eofFlag = 1;
@@ -816,9 +816,9 @@ public class CVM
             data = scanner.nextLine();
         else
             eofFlag = 1;
-        
+
         copyStringToHeap(data);
-        
+
         // copy address of string to the variable
         putIntToAddr(hp, destAddr);
       }
@@ -851,8 +851,11 @@ public class CVM
         int length  = fetchInt();
         int address = popInt();
 
-        for (int i = 0; i < length; ++i)
-            pushByte(memory[address + i]);
+        if (sp + length >= memory.length)
+            error("*** Out of memory ***");
+
+        System.arraycopy(memory, address, memory, sp + 1, length);
+        sp += length;
       }
 
     private void loadConstByte()
@@ -897,8 +900,8 @@ public class CVM
       {
         // At this point pc is the address of the constant string.
         var address = pc;
-        pushInt(address);   
-        
+        pushInt(address);
+
         // update pc to skip over string length and characters
         var length = getIntAtAddr(address);
         pc = pc + Constants.BYTES_PER_INTEGER + length*Constants.BYTES_PER_CHAR;
@@ -1060,9 +1063,8 @@ public class CVM
         int length   = fetchInt();
         int destAddr = getIntAtAddr(sp - length - 3);
 
-        // pop bytes of data, storing in reverse order
-        for (int i = length - 1; i >= 0; --i)
-            memory[destAddr + i] = popByte();
+        System.arraycopy(memory, sp - length + 1, memory, destAddr, length);
+        sp = sp - length + Constants.BYTES_PER_ADDRESS;
 
         popInt();   // remove destAddr from stack
       }
@@ -1098,7 +1100,7 @@ public class CVM
         var strLengthLeft  = getIntAtAddr(addressOfLeftOperand);
         var strLengthRight = getIntAtAddr(addressOfRightOperand);
         var strLengthConcatenated = strLengthLeft + strLengthRight;
-        
+
         copyStringToHeap(addressOfLeftOperand);
         copyStringToHeap(addressOfRightOperand);
         // allocate space on the heap for combined length

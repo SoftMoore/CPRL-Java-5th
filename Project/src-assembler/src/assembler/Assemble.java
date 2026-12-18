@@ -178,7 +178,7 @@ public class Assemble
         try
           {
             File targetFile = new File(sourceFile.getParent(), targetFileName);
-            return new FileOutputStream(targetFile);
+            return new BufferedOutputStream(new FileOutputStream(targetFile));
           }
         catch (IOException e)
           {

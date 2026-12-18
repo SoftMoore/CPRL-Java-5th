@@ -119,7 +119,7 @@ public class Cprlc
                   {
                     AST.setPrintWriter(printWriter);
                     program.emit();
-                    
+
                     // will emit built-in subprograms only if they were called
                     for (var builtinDecl : builtins.subprogramDecls())
                         builtinDecl.emit();
@@ -157,7 +157,7 @@ public class Cprlc
           {
             var targetFile = new File(sourceFile.getParent(), targetFileName);
             var fileWriter = new FileWriter(targetFile, StandardCharsets.UTF_8);
-            return new PrintWriter(fileWriter, true);
+            return new PrintWriter(fileWriter);
           }
         catch (IOException e)
           {

@@ -1,7 +1,5 @@
 package cvm;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Set;
 
 /**
@@ -52,7 +50,7 @@ public enum Opcode
     BYTE2INT(51),
     INT2CHAR(52),
     CHAR2INT(53),
-    
+
     // special opcode for string concatenation
     STRCAT(55),
 
@@ -96,7 +94,7 @@ public enum Opcode
     CALL(92),
     RET(93),
     ALLOC(94),
-    
+
     // optimized returns for special constants
     RET0(100),
     RET4(101);
@@ -122,7 +120,7 @@ public enum Opcode
                  PUTINT,   PUTEOL,   PUTSTR,   RET0,    RET4,
                  SHL,      SHR,      STOREB,   STORE2B, STOREW,
                  STRCAT,   SUB);
-    
+
     // the set of opcodes that have an operand of type int
     private static Set<Opcode> intOperandOpcodes
         = Set.of(ALLOC, BR,      BE,     BNE,     BG,
@@ -165,7 +163,7 @@ public enum Opcode
      */
     public static Opcode toOpcode(int n)
       {
-        return (n < 0 || n > 256) ? null : toOpcode((byte) n);
+        return (n < 0 || n > 255) ? null : toOpcode((byte) n);
       }
 
     /**
@@ -174,14 +172,15 @@ public enum Opcode
      */
     public static Opcode toOpcode(byte b)
       {
-        return valueOpcodeMap.get(b);
+        return byteOpcodeMap[b];
       }
 
-    private static Map<Byte, Opcode> valueOpcodeMap = new HashMap<>();
+    // effectively a map from byte to Opcode
+    private static final Opcode[] byteOpcodeMap = new Opcode[256];
 
     static
       {
-        for (Opcode opcode: values())
-            valueOpcodeMap.put(opcode.value, opcode);
+        for (var opcode : values())
+            byteOpcodeMap[opcode.value] = opcode;
       }
   }
