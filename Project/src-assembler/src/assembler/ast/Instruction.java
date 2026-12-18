@@ -62,7 +62,7 @@ public abstract class Instruction extends AST
 
     /**
      * Sets the memory address for this instruction and defines label values.
-     * 
+     *
      * @throws ConstraintException if the address has already been set.
      */
     public void setAddress(int address) throws ConstraintException
@@ -72,8 +72,6 @@ public abstract class Instruction extends AST
         // define addresses for labels
         for (var label : labels)
           {
-if (label.text().equals("_inc"))
-  IO.println("... in Instruction.setAddress(): labelMap = " + labelMap);
             if (labelMap.containsKey(label.text()))
               {
                 var errorMsg = "Label \"" + label + "\" has already been defined.";
@@ -86,7 +84,7 @@ if (label.text().equals("_inc"))
 
     /**
      * Returns the address of this instruction.
-     * 
+     *
      * @throws ConstraintException if the address is invalid or was never set.
      */
     public int address()  throws ConstraintException
