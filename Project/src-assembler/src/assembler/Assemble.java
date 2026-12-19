@@ -150,11 +150,15 @@ public class Assemble
             if (!errorHandler.errorsExist())
               {
                 printProgressMessage("...generating code");
-                var outputStream = getTargetOutputStream(sourceFile);
-                AST.setOutputStream(outputStream);
 
-                // no error recovery from errors detected during code generation
-                program.emit();
+                // use try-with-resources to ensure that outputStream is always closed
+                try (var outputStream = getTargetOutputStream(sourceFile))
+                  {
+                    AST.setOutputStream(outputStream);
+
+                    // no error recovery from errors detected during code generation
+                    program.emit();
+                  }
               }
 
             if (errorHandler.errorsExist())
