@@ -255,8 +255,8 @@ public class Variable extends Expression
 
                     emit("ADD");   // add offset to the base address
 
-                    // Note: No code to perform bounds checking for the index to
-                    // ensure that the index is >= 0 and < string length.
+                    // Note: No code to perform bounds checking for the index
+                    // to ensure that it is >= 0 and < string length.
                   }
               }
           }
