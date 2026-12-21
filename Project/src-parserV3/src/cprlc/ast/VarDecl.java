@@ -23,7 +23,6 @@ final public class VarDecl extends InitialDecl implements VariableDecl
     private ScopeLevel   scopeLevel;
     private Map<String, Integer> relAddrMap = new HashMap<>();
 
-
     /**
      * Construct a var declaration with its list of identifier tokens,
      * type, initializer, and scope level
