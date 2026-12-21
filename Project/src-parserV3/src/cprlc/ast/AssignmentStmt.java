@@ -35,7 +35,26 @@ public class AssignmentStmt extends Statement
     @Override
     public void checkConstraints()
       {
+        try
+          {
 // ...
+            // extra constraint check for type Byte
+            if (variable.decl().type() == Type.Byte && expr instanceof ConstValue constValue)
+              {
+                if (constValue.intValue() < 0 || constValue.intValue() > 255)
+                  {
+                    var errorMsg = "Constant assignment to type Byte must be in "
+                                 + "the range 0..255.";
+                    throw error(constValue.position(), errorMsg);
+                  }
+                else
+                    constValue.setType(Type.Byte);   // default is Integer
+              }
+          }
+        catch (ConstraintException e)
+          {
+            errorHandler().reportError(e);
+          }
       }
 
     @Override
