@@ -4,8 +4,9 @@ rem
 rem Test all correct and incorrect CPRL examples.
 rem
 
+rem set config environment variables locally
 setlocal
-set EXAMPLES_HOME=D:\Compilers\examples
+call cprl_config.cmd
 
 rem ----------------------------------------
 rem test all correct examples
