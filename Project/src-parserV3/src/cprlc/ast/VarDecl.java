@@ -91,36 +91,7 @@ final public class VarDecl extends InitialDecl implements VariableDecl
     private void checkInitializer(Type type, Initializer initializer)
         throws ConstraintException
       {
-        if (type.isScalarType() || type == Type.String)
-          {
-            // initializer must be a ConstValue or an EnumConstValue of the appropriate type
-            if (initializer instanceof ConstValue constValue)
-              {
-                // check that the initializer has the correct type
-                if (!matchTypes(type, constValue))
-                  {
-                    var errorMsg = "Type mismatch for variable initialization.";
-                    throw error(initializer.position(), errorMsg);
-                  }
-
-                if (type == Type.Byte)
-                  {
-                    if (constValue.intValue() < 0 || constValue.intValue() > 255)
-                      {
-                        var errorMsg = "Initializer for type Byte must be in the range 0..255.";
-                        throw error(initializer.position(), errorMsg);
-                      }
-
-                    constValue.setType(Type.Byte);   // default is Integer
-                  }
-              }
-            else
-              {
-                var errorMsg = "Initializer must be a constant value.";
-                throw error(initializer.position(), errorMsg);
-              }
-          }
-        else if (type instanceof ArrayType arrayType)
+        if (type instanceof ArrayType arrayType)
           {
             // must be a composite initializer with correct number of values
             if (initializer instanceof CompositeInitializer compositeInitializer)
@@ -165,6 +136,37 @@ final public class VarDecl extends InitialDecl implements VariableDecl
                 throw error(initializer.position(), errorMsg);
               }
           }
+        else
+          {
+            // initializer must be a ConstValue or an EnumConstValue of the appropriate type
+            if (initializer instanceof ConstValue constValue)
+              {
+                // check that the initializer has the correct type
+                if (!matchTypes(type, constValue))
+                  {
+                    var errorMsg = "Type mismatch for variable initialization.";
+                    throw error(initializer.position(), errorMsg);
+                  }
+
+                // extra constraint check for type Byte
+                if (type == Type.Byte)
+                  {
+                    if (constValue.intValue() < 0 || constValue.intValue() > 255)
+                      {
+                        var errorMsg = "Initializer for type Byte must be in the range 0..255.";
+                        throw error(initializer.position(), errorMsg);
+                      }
+
+                    constValue.setType(Type.Byte);   // default is Integer
+                  }
+              }
+            else
+              {
+                var errorMsg = "Initializer must be a constant value.";
+                throw error(initializer.position(), errorMsg);
+              }
+          }
+
       }
 
     @Override
