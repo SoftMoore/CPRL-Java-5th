@@ -190,7 +190,7 @@ public class CVM
         // now print remaining values that compose the stack
         for (memAddr = sb; memAddr <= sp; ++memAddr)
           {
-            // Prints "SB ->", "BP ->", and "SP ->" in front of the correct memory address
+            // Prints "SB ->", "BP ->", and "SP ->" in front of correct memory address
             if (sb == memAddr)
                 out.print("SB ->");
             else if (bp == memAddr)
@@ -201,7 +201,7 @@ public class CVM
                 out.print("     ");
 
             var memAddrStr = String.format("%4s", memAddr);
-            out.println(memAddrStr + ":  " + memory[memAddr]);
+            out.println(memAddrStr + ":  " + Byte.toUnsignedInt(memory[memAddr]));
           }
 
         if (hp < memory.length)
