@@ -10,7 +10,7 @@ import cprlc.Type;
  * The abstract syntax tree node for a conditional expression.  Similar to Java and
  * other C-based languages, a conditional expression has a ternary operator "?:"
  * that uses two symbols and three expressions as follows.
- * <code> condition ? exprTrue : exprFalse</code> 
+ * <code> condition ? exprTrue : exprFalse</code>
  */
 public class ConditionalExpr extends Expression
   {
@@ -71,6 +71,8 @@ public class ConditionalExpr extends Expression
                              + "colon should have the same type.";
                 throw error(colonPos, errorMsg);
               }
+
+            setType(exprTrue.type());
           }
         catch (ConstraintException e)
           {
