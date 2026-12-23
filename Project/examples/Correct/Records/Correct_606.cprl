@@ -20,7 +20,6 @@ proc makeMyString(var s : MyString, name : String)
         s.data[i] := name[i];
   }
 
-
 proc main()
   {
     var str  : MyString;
