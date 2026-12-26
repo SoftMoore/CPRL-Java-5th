@@ -4,7 +4,6 @@ import common.util.ByteUtil;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
-import java.util.Scanner;
 
 /**
  * This class implements a virtual machine for the programming language
@@ -23,11 +22,9 @@ public class CVM
     // end of file
     private static final int EOF = -1;
 
-    // scanner for handling integer and string input
-    private Scanner scanner = new Scanner(System.in);
-
-    // Reader for handling char input
-    private Reader reader = new InputStreamReader(System.in, StandardCharsets.UTF_8);
+    // Reader for handling input
+    private BufferedReader reader = new BufferedReader(
+        new InputStreamReader(System.in, StandardCharsets.UTF_8));
 
     // PrintStream for handling output
     private PrintStream out = new PrintStream(System.out, true, StandardCharsets.UTF_8);
@@ -63,11 +60,7 @@ public class CVM
      */
     public CVM(int numBytes)
       {
-        // create and zero out memory
         memory = new byte[numBytes];
-        for (int i = 0; i < memory.length; ++i)
-            memory[i] = 0;
-
         hp = numBytes;
       }
 
@@ -78,22 +71,15 @@ public class CVM
      */
     public void loadProgram(FileInputStream codeFile)
       {
-        int address = 0;
-        int inByte;
-
         try (codeFile)
           {
-            inByte = codeFile.read();
-            while (inByte != -1)
-              {
-                memory[address++] = (byte) inByte;
-                inByte = codeFile.read();
-              }
+            byte[] data = codeFile.readAllBytes();
+            System.arraycopy(data, 0, memory, 0, data.length);
+            int address = data.length;
 
             bp = address;
             sb = address;
             sp = bp - 1;
-            codeFile.close();
           }
         catch (IOException ex)
           {
@@ -740,11 +726,6 @@ public class CVM
             error("*** FAULT: Divide by zero ***");
       }
 
-    private void getEof()
-      {
-        pushByte(eofFlag);   // push eofFlag status byte
-      }
-
     private void getByte()
       {
         try
@@ -789,19 +770,27 @@ public class CVM
           }
       }
 
+    private void getEof()
+      {
+        pushByte(eofFlag);   // push eofFlag status byte
+      }
+
     private void getInt()
       {
         try
           {
             int destAddr = popInt();
             int n = 0;
-            if (scanner.hasNextInt())
-                n = scanner.nextInt();
-            else
+            String line = reader.readLine();
+
+            if (line == null)
                 eofFlag = 1;
+            else
+                n = Integer.parseInt(line.trim());
+
             putIntToAddr(n, destAddr);
           }
-        catch (NumberFormatException ex)
+        catch (NumberFormatException | IOException ex)
           {
             error(ex.toString());
           }
@@ -809,18 +798,26 @@ public class CVM
 
     private void getString()
       {
-        int destAddr = popInt();
-        var data = "";
+        try
+          {
+            int destAddr = popInt();
+            var line = reader.readLine();
 
-        if (scanner.hasNextLine())
-            data = scanner.nextLine();
-        else
-            eofFlag = 1;
+            if (line == null)
+              {
+                eofFlag = 1;
+                line = "";
+              }
 
-        copyStringToHeap(data);
+            copyStringToHeap(line);
 
-        // copy address of string to the variable
-        putIntToAddr(hp, destAddr);
+            // copy address of string to the variable
+            putIntToAddr(hp, destAddr);
+          }
+        catch (Exception ex)
+          {
+            error(ex.toString());
+          }
       }
 
     private void halt()
