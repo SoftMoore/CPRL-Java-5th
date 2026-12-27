@@ -3,8 +3,8 @@ package cprlc.ast;
 import common.CodeGenException;
 import common.ConstraintException;
 
-import cprlc.EnumType;
 import cprlc.Type;
+import cprlc.EnumType;
 
 import java.util.List;
 
@@ -69,9 +69,11 @@ public class OutputStmt extends Statement
       {
         for (var expr : expressions)
           {
-            var type = expr.type();
-
             expr.emit();
+
+            // We need to check the type after expr.emit() since the call
+            // to emit() can change the type; e.g., from Byte to Integer.
+            var type = expr.type();
 
             if (type == Type.Byte || type == Type.Boolean)
                 emit("BYTE2INT");
