@@ -47,7 +47,6 @@ _main:
    LDGADDR 4
    LOADB
    BYTE2INT
-   BYTE2INT
    PUTINT
    PUTEOL
    RET 0
@@ -77,26 +76,22 @@ _writeByte:
    LOADW
    LOADB
    BYTE2INT
-   BYTE2INT
    PUTINT
    LDCSTR "   "
    PUTSTR
    LDLADDR -4
    LOADW
-   LDCINT 6
-   INT2BYTE
+   LDCB 6
    STOREB
    LDGADDR 4
    LOADB
    BYTE2INT
-   BYTE2INT
    PUTINT
    LDCSTR "   "
    PUTSTR
    LDLADDR -4
    LOADW
-   LDCINT 7
-   INT2BYTE
+   LDCB 7
    STOREB
    RET 4
 _i2b:

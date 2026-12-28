@@ -730,18 +730,17 @@ public class CVM
       {
         try
           {
-            // use System.in temporarily to read one byte from stdin
-            int byteValue = System.in.read();
-
-            if (byteValue == EOF)
-              {
-                eofFlag = 1;
-                byteValue = 0;
-              }
-
             int destAddr = popInt();
-            byte b = (byte) byteValue;
+            byte b = 0;
+            String line = reader.readLine();
+
+            if (line == null)
+                eofFlag = 1;
+            else
+                b = (byte) Integer.parseInt(line.trim());
+
             memory[destAddr] = b;
+
           }
         catch (IOException ex)
           {

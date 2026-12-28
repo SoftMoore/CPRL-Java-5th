@@ -2,8 +2,6 @@
 //   - Windows: CTRL + Z
 //   - Linux:   CTRL + D
 // End-of-File is automatically detected when input is redirected from a file.
-// Works with binary files, as in
-//     cprl ReadBytes < ReadBytes.obj
 
 proc main()
   {

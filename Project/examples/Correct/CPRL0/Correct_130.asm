@@ -15,7 +15,6 @@ _main:
    LDGADDR 4
    LOADB
    BYTE2INT
-   BYTE2INT
    PUTINT
    LDCSTR ", n = "
    PUTSTR
@@ -35,7 +34,6 @@ _main:
    PUTSTR
    LDGADDR 4
    LOADB
-   BYTE2INT
    BYTE2INT
    PUTINT
    LDCSTR ", n = "
@@ -62,7 +60,6 @@ _main:
    LDGADDR 4
    LOADB
    BYTE2INT
-   BYTE2INT
    PUTINT
    LDCSTR ", n = "
    PUTSTR
@@ -82,7 +79,6 @@ _main:
    PUTSTR
    LDGADDR 4
    LOADB
-   BYTE2INT
    BYTE2INT
    PUTINT
    LDCSTR ", n = "
@@ -109,13 +105,11 @@ _main:
    LDGADDR 5
    LOADB
    BYTE2INT
-   BYTE2INT
    PUTINT
    LDCSTR ", b2 = "
    PUTSTR
    LDGADDR 6
    LOADB
-   BYTE2INT
    BYTE2INT
    PUTINT
    PUTEOL
@@ -134,13 +128,11 @@ _main:
    LDGADDR 5
    LOADB
    BYTE2INT
-   BYTE2INT
    PUTINT
    LDCSTR ", b2 = "
    PUTSTR
    LDGADDR 6
    LOADB
-   BYTE2INT
    BYTE2INT
    PUTINT
    PUTEOL
@@ -160,13 +152,11 @@ _main:
    LDGADDR 5
    LOADB
    BYTE2INT
-   BYTE2INT
    PUTINT
    LDCSTR ", b2 = "
    PUTSTR
    LDGADDR 6
    LOADB
-   BYTE2INT
    BYTE2INT
    PUTINT
    PUTEOL
@@ -186,13 +176,11 @@ _main:
    LDGADDR 5
    LOADB
    BYTE2INT
-   BYTE2INT
    PUTINT
    LDCSTR ", b2 = "
    PUTSTR
    LDGADDR 6
    LOADB
-   BYTE2INT
    BYTE2INT
    PUTINT
    PUTEOL
@@ -212,13 +200,11 @@ _main:
    LDGADDR 5
    LOADB
    BYTE2INT
-   BYTE2INT
    PUTINT
    LDCSTR ", b2 = "
    PUTSTR
    LDGADDR 6
    LOADB
-   BYTE2INT
    BYTE2INT
    PUTINT
    PUTEOL
