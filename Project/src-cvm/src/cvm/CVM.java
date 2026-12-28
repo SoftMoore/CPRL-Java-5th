@@ -740,7 +740,6 @@ public class CVM
                 b = (byte) Integer.parseInt(line.trim());
 
             memory[destAddr] = b;
-
           }
         catch (IOException ex)
           {
