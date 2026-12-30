@@ -1,0 +1,24 @@
+   0:  CALL 1
+   5:  HALT
+   6:  PROC 5
+  11:  LDLADDR 9
+  16:  LDCINT1
+  17:  STOREW
+  18:  LDLADDR 9
+  23:  LOADW
+  24:  LDCINT 4
+  29:  BG 33
+  34:  LDLADDR 8
+  39:  GETBYTE
+  40:  LDLADDR 8
+  45:  LOADB
+  46:  BYTE2INT
+  47:  PUTINT
+  48:  PUTEOL
+  49:  LDLADDR 9
+  54:  LDLADDR 9
+  59:  LOADW
+  60:  INC
+  61:  STOREW
+  62:  BR -49
+  67:  RET0

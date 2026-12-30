@@ -1,0 +1,11 @@
+// read/print 4 byte values
+
+proc main()
+  {
+    var b : Byte;
+    for i in 1..4 loop
+      {
+        read b;
+        writeln b;
+      }
+  }
