@@ -203,7 +203,7 @@ public final class Scanner implements Closeable
         catch (ScannerException e)
           {
             errorHandler.reportError(e);
-            // set symbol to either GETEOF or unknown
+            // set symbol to either EOF or unknown
             symbol = source.currentChar() == Source.EOF ? Symbol.EOF : Symbol.unknown;
           }
 
