@@ -51,7 +51,7 @@ public class CVM
     private byte eofFlag = 0;
 
     // true if the virtual computer is currently running
-    private boolean running = false;
+    private boolean running;
 
     /**
      * Construct a CPRL virtual machine with a given number of bytes of memory.
@@ -336,10 +336,10 @@ public class CVM
     /**
      * Print an error message and exit with nonzero status code.
      */
-    private static void error(String message)
+    private void error(String message)
       {
         System.err.println(message);
-        System.exit(1);
+        running = false;
       }
 
     /**
@@ -730,16 +730,21 @@ public class CVM
       {
         try
           {
+            // Parse input an integer and then check the value for unsigned byte.
             int destAddr = popInt();
-            byte b = 0;
+            int n = 0;
             String line = reader.readLine();
 
             if (line == null)
                 eofFlag = 1;
             else
-                b = (byte) Integer.parseInt(line.trim());
+                n = Integer.parseInt(line.trim());
 
-            memory[destAddr] = b;
+            // Check to see if we have a valid unsigned byte value.
+            if (n < 0 || n > 255)
+                error("NumberFormatException: Value \"" + line + "\" out of range.");
+
+            memory[destAddr] = (byte) n;
           }
         catch (IOException ex)
           {
