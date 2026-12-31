@@ -1,23 +1,27 @@
    CALL _main
    HALT
 _main:
-   PROC 1
+   PROC 5
+   LDLADDR 9
+   LDCINT 1
+   STOREW
 L0:
+   LDLADDR 9
+   LOADW
+   LDCINT 4
+   BG L1
    LDLADDR 8
    GETBYTE
-   ALLOC 1
-   CALL _eof
-   BNZ L1
    LDLADDR 8
    LOADB
    BYTE2INT
    PUTINT
    PUTEOL
+   LDLADDR 9
+   LDLADDR 9
+   LOADW
+   INC
+   STOREW
    BR L0
 L1:
    RET 0
-_eof:
-   LDLADDR -1
-   GETEOF
-   STOREB
-   RET0

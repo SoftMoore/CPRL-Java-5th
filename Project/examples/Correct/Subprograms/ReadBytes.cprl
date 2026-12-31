@@ -1,15 +1,11 @@
-// When reading from the command line, signal End-of-File
-//   - Windows: CTRL + Z
-//   - Linux:   CTRL + D
-// End-of-File is automatically detected when input is redirected from a file.
+// read/print 4 byte values
 
 proc main()
   {
     var b : Byte;
-    loop
+    for i in 1..4 loop
       {
         read b;
-        exit when eof();
         writeln b;
       }
   }
