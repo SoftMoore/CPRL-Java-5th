@@ -1,12 +1,13 @@
 package test.cprlc;
 
 import common.ErrorHandler;
-
+import common.FatalException;
 import cprlc.Scanner;
 import cprlc.Symbol;
 import cprlc.Token;
 
 import java.io.File;
+import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 
@@ -15,19 +16,23 @@ public class TestScanner
     private static PrintStream out
             = new PrintStream(System.out, true, StandardCharsets.UTF_8);
 
-    public static void main(String[] args)
+    public static void main(String[] args) throws IOException
       {
-        if (args.length != 1)
-            printUsageAndExit();
+        var errorHandler = new ErrorHandler();
 
         try
           {
+            if (args.length != 1)
+              {
+                printUsage();
+                throw new FatalException("Exactly one arg required.");
+              }
+
             out.println("initializing...");
 
-            var fileName     = args[0];
-            var sourceFile   = new File(fileName);
-            var errorHandler = new ErrorHandler();
-            var scanner      = new Scanner(sourceFile, 4, errorHandler);   // 4 lookahead tokens
+            var fileName   = args[0];
+            var sourceFile = new File(fileName);
+            var scanner    = new Scanner(sourceFile, 4, errorHandler);   // 4 lookahead tokens
             Token token;
 
             out.println("starting main loop...");
@@ -47,9 +52,9 @@ public class TestScanner
             out.println();
             out.println("...done");
           }
-        catch (Exception e)
+        catch (FatalException ex)
           {
-            e.printStackTrace();
+            errorHandler.reportFatalError(ex);
           }
       }
 
@@ -69,10 +74,9 @@ public class TestScanner
         out.println(token.text());
       }
 
-    private static void printUsageAndExit()
+    private static void printUsage()
       {
         System.err.println("Usage: testScanner filename");
         System.err.println();
-        System.exit(0);
       }
   }

@@ -193,7 +193,7 @@ public final class Scanner implements Closeable
           {
             // stop on first error -- no error recovery
             errorHandler.reportError(e);
-            System.exit(1);
+            symbol = Symbol.EOF;
           }
 
         return new Token(symbol, position, text);

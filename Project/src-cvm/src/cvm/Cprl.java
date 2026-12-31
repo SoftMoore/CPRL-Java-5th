@@ -1,5 +1,8 @@
 package cvm;
 
+import common.ErrorHandler;
+import common.FatalException;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -7,9 +10,6 @@ import java.io.FileNotFoundException;
 public class Cprl
   {
     private static final String  SUFFIX = ".obj";
-
-    // exit return value for failure
-    private static final int FAILURE = -1;
 
     // 1K = 2**10
     private static final int K = 1024;
@@ -25,46 +25,51 @@ public class Cprl
      */
     public static void main(String[] args) throws FileNotFoundException
       {
-        if (args.length != 1)
-            printUsageAndExit();
+        var errorHandler = new ErrorHandler();
 
-        var filename = args[0];
-        var file = new File(filename);
-
-        if (!file.isFile())
+        try
           {
-            // see if we can find the file by appending the suffix
-            int index = filename.lastIndexOf('.');
-
-            if (index < 0 || !filename.substring(index).equals(SUFFIX))
+            if (args.length != 1)
               {
-                filename  += SUFFIX;
-                file = new File(filename);
+                printUsage();
+                throw new FatalException("Exactly one arg required.");
+              }
 
-                if (!file.isFile())
+            var filename = args[0];
+            var file = new File(filename);
+
+            if (!file.isFile())
+              {
+                // see if we can find the file by appending the suffix
+                int index = filename.lastIndexOf('.');
+
+                if (index < 0 || !filename.substring(index).equals(SUFFIX))
                   {
-                    System.err.println("*** File " + filename + " not found ***");
-                    System.exit(FAILURE);
-                  }
-              }
-            else
-              {
-                // don't try to append the suffix
-                System.err.println("*** File " + filename + " not found ***");
-                System.exit(FAILURE);
-              }
-          }
+                    filename  += SUFFIX;
+                    file = new File(filename);
 
-        var codeFile = new FileInputStream(file);
-        var cvm = new CVM(DEFAULT_MEMORY_SIZE);
-        cvm.loadProgram(codeFile);
-        cvm.run();
+                    if (!file.isFile())
+                        throw new FatalException("File " + filename + " not found.");
+                  }
+                else
+                    // don't try to append the suffix
+                    throw new FatalException("File " + filename + " not found.");
+              }
+
+            var codeFile = new FileInputStream(file);
+            var cvm = new CVM(DEFAULT_MEMORY_SIZE);
+            cvm.loadProgram(codeFile);
+            cvm.run();
+          }
+        catch (FatalException ex)
+          {
+            errorHandler.reportFatalError(ex);
+          }
       }
 
-    private static void printUsageAndExit()
+    private static void printUsage()
       {
         System.err.println("Usage: cprl filename");
         System.err.println();
-        System.exit(0);
       }
   }

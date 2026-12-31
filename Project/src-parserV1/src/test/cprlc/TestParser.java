@@ -8,6 +8,7 @@ import cprlc.Parser;
 import cprlc.Scanner;
 
 import java.io.File;
+import java.io.IOException;
 
 /**
  * Test the Parser for the CPRL programming language.
@@ -16,61 +17,86 @@ public class TestParser
   {
     private static final String SUFFIX = ".cprl";
 
-    public static void main(String[] args) throws Exception
+    public static void main(String[] args) throws IOException
       {
-        if (args.length == 0)
-            printUsageAndExit();
+        var errorHandler = new ErrorHandler();
 
-        for (var fileName : args)
+        try
           {
-            var errorHandler = new ErrorHandler();
-
-            try
+            if (args.length == 0)
               {
-                var sourceFile = new File(fileName);
+                printUsage();
+                throw new FatalException("At least one arg required.");
+              }
 
-                if (!sourceFile.isFile())
+            for (var fileName : args)
+              {
+                try
                   {
-                    // see if we can find the file by appending the suffix
-                    int index = fileName.lastIndexOf('.');
+                    var sourceFile = new File(fileName);
 
-                    if (index < 0 || !fileName.substring(index).equals(SUFFIX))
+                    if (!sourceFile.isFile())
                       {
-                        fileName   += SUFFIX;
-                        sourceFile  = new File(fileName);
+                        // see if we can find the file by appending the suffix
+                        int index = fileName.lastIndexOf('.');
 
-                        if (!sourceFile.isFile())
+                        if (index < 0 || !fileName.substring(index).equals(SUFFIX))
+                          {
+                            fileName   += SUFFIX;
+                            sourceFile  = new File(fileName);
+
+                            if (!sourceFile.isFile())
+                                throw new FatalException("File \"" + fileName + "\" not found");
+                          }
+                        else
+                          {
+                            // don't try to append the suffix
                             throw new FatalException("File \"" + fileName + "\" not found");
+                          }
                       }
-                    else
-                      {
-                        // don't try to append the suffix
-                        throw new FatalException("File \"" + fileName + "\" not found");
-                      }
+
+                    var testParser = new TestParser();
+                    testParser.parse(sourceFile);
                   }
-
-                printProgressMessage("Parsing " + fileName + "...");
-
-                var scanner = new Scanner(sourceFile, 4, errorHandler);   // 4 lookahead tokens
-                var idTable = new IdTable();
-                var parser  = new Parser(scanner, idTable, errorHandler);
-
-                parser.parseProgram();
-
-                if (errorHandler.errorsExist())
-                    errorHandler.printMessage("Errors detected in " + fileName + " -- parsing terminated.");
-                else
-                    printProgressMessage("Parsing complete.");
-
+                catch (FatalException ex)
+                  {
+                    // report error and continue compiling
+                    errorHandler.reportFatalError(ex);
+                  }
               }
-            catch (FatalException e)
-              {
-                // report error and continue testing parser
-                errorHandler.reportFatalError(e);
-              }
-
-            System.out.println();
           }
+        catch (FatalException ex)
+          {
+            errorHandler.reportFatalError(ex);
+          }
+      }
+
+    /**
+     * Parses the source file and prints error messages.
+     *
+     * @throws IOException if there are problems reading the source file.
+     */
+    public void parse(File sourceFile) throws IOException
+      {
+        var errorHandler = new ErrorHandler();
+        var scanner = new Scanner(sourceFile, 4, errorHandler);   // 4 lookahead tokens
+        var idTable = new IdTable();
+        var parser  = new Parser(scanner, idTable, errorHandler);
+
+        try (scanner)
+          {
+            printProgressMessage("Parsing " + sourceFile.getName() + "...");
+            parser.parseProgram();
+
+            if (errorHandler.errorsExist())
+                errorHandler.printMessage("Errors detected in " + sourceFile.getName()
+                                        + " -- parsing terminated.");
+            else
+                printProgressMessage("Parsing complete.");
+
+          }
+
+        System.out.println();
       }
 
     private static void printProgressMessage(String message)
@@ -78,10 +104,9 @@ public class TestParser
         System.out.println(message);
       }
 
-    private static void printUsageAndExit()
+    private static void printUsage()
       {
         System.err.println("Usage: testParser file1 file2 ...");
         System.err.println();
-        System.exit(0);
       }
   }

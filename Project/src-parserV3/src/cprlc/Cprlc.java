@@ -23,49 +23,65 @@ public class Cprlc
      *
      * @param args Must include the name of the CPRL source file, either the complete
      *             file name or the base file name with suffix ".cprl" omitted.
+     * 
+     * @throws IOException if there are problems reading the source
+     *             file or writing to the target file.
+     * @throws ParserException if there are problems initializing the
+     *             identifier table with built-in subprograms.
      */
-    public static void main(String[] args) throws Exception
+    public static void main(String[] args) throws ParserException, IOException
       {
-        if (args.length == 0)
-            printUsageAndExit();
+        var errorHandler = new ErrorHandler();
 
-        for (var fileName : args)
+        try
           {
-            try
+            if (args.length == 0)
               {
-                var sourceFile = new File(fileName);
+                printUsage();
+                throw new FatalException("At least one arg required.");
+              }
 
-                if (!sourceFile.isFile())
+            for (var fileName : args)
+              {
+                try
                   {
-                    // see if we can find the file by appending the suffix
-                    int index = fileName.lastIndexOf('.');
+                    var sourceFile = new File(fileName);
 
-                    if (index < 0 || !fileName.substring(index).equals(SUFFIX))
+                    if (!sourceFile.isFile())
                       {
-                        fileName  += SUFFIX;
-                        sourceFile = new File(fileName);
+                        // see if we can find the file by appending the suffix
+                        int index = fileName.lastIndexOf('.');
 
-                        if (!sourceFile.isFile())
+                        if (index < 0 || !fileName.substring(index).equals(SUFFIX))
+                          {
+                            fileName  += SUFFIX;
+                            sourceFile = new File(fileName);
+
+                            if (!sourceFile.isFile())
+                                throw new FatalException("File \"" + fileName + "\" not found");
+                          }
+                        else
+                          {
+                            // don't try to append the suffix
                             throw new FatalException("File \"" + fileName + "\" not found");
+                          }
                       }
-                    else
-                      {
-                        // don't try to append the suffix
-                        throw new FatalException("File \"" + fileName + "\" not found");
-                      }
+
+                    var compiler = new Cprlc();
+                    compiler.compile(sourceFile);
+                  }
+                catch (FatalException ex)
+                  {
+                    // report error and continue compiling
+                    errorHandler.reportFatalError(ex);
                   }
 
-                var compiler = new Cprlc();
-                compiler.compile(sourceFile);
+                System.out.println();
               }
-            catch (FatalException e)
-              {
-                // report error and continue compiling
-                var errorHandler = new ErrorHandler();
-                errorHandler.reportFatalError(e);
-              }
-
-            System.out.println();
+          }
+        catch (FatalException ex)
+          {
+            errorHandler.reportFatalError(ex);
           }
       }
 
@@ -74,8 +90,10 @@ public class Cprlc
      * the object code is placed in a file with the same base file name as
      * the source file but with a ".asm" suffix.
      *
-     * @throws IOException Thrown if there are problems reading the source
-     *                     file or writing to the target file.
+     * @throws IOException if there are problems reading the source
+     *             file or writing to the target file.
+     * @throws ParserException if there are problems initializing the
+     *             identifier table with built-in subprograms.
      */
     public void compile(File sourceFile) throws IOException, ParserException
       {
@@ -171,10 +189,9 @@ public class Cprlc
         System.out.println(message);
       }
 
-    private static void printUsageAndExit()
+    private static void printUsage()
       {
         System.err.println("Usage: cprlc file1 file2 ...");
         System.err.println();
-        System.exit(0);
       }
   }

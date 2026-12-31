@@ -1,5 +1,7 @@
 package cvm;
 
+import common.ErrorHandler;
+import common.FatalException;
 import common.util.ByteUtil;
 import common.util.CharUtil;
 
@@ -10,31 +12,37 @@ public class Disassemble
   {
     private static final String SUFFIX = ".obj";
 
-    // exit return value for failure
-    private static final int FAILURE = -1;
-
     /**
      * Translates CVM machine code into CVM assembly language
      * for each object code file named in args.
      */
     public static void main(String[] args) throws IOException
       {
-        if (args.length == 0)
-            printUsageAndExit();
+        var errorHandler = new ErrorHandler();
 
-        for (var fileName : args)
+        try
           {
-            // get object code file name minus the suffix
-            int suffixIndex = fileName.lastIndexOf(SUFFIX);
-            if (suffixIndex < 0)
+            if (args.length == 0)
               {
-                System.err.println("*** Invalid file name suffix: " + fileName + " ***");
-                System.exit(FAILURE);
+                printUsage();
+                throw new FatalException("At least one arg required.");
               }
 
-            disassemble(fileName);
+            for (var fileName : args)
+              {
+                // get object code file name minus the suffix
+                int suffixIndex = fileName.lastIndexOf(SUFFIX);
+                if (suffixIndex < 0)
+                    throw new FatalException("Invalid file name suffix: " + fileName);
+
+                disassemble(fileName);
+              }
           }
-      }
+        catch (FatalException ex)
+          {
+            errorHandler.reportFatalError(ex);
+          }
+     }
 
     /**
      * Translates CVM machine code into CVM assembly language
@@ -159,10 +167,9 @@ public class Disassemble
         return (byte) in.read();
       }
 
-    private static void printUsageAndExit()
+    private static void printUsage()
       {
         System.err.println("Usage: disassemble file1 file2 ...");
         System.err.println();
-        System.exit(0);
       }
   }

@@ -16,67 +16,77 @@ import java.util.List;
 public class Assemble
   {
     private static final boolean DEBUG = false;
-
-    private static final String SUFFIX  = ".asm";
-    private static final int    FAILURE = -1;
+    private static final String SUFFIX = ".asm";
 
     private static boolean optimize = true;
 
     /**
      * Translates the assembly source files named in args to CVM machine
      * code.  Object files have the same name but with a ".obj" suffix.
+     * 
+     * @throws IOException 
      */
-    public static void main(String[] args) throws Exception
+    public static void main(String[] args) throws IOException
       {
-        if (args.length == 0)
-            printUsageAndExit();
-
+        var errorHandler = new ErrorHandler();
         int startIndex = 0;
 
-        if (args[0].startsWith("-opt:"))
+        try
           {
-            processOption(args[0]);
-            startIndex = 1;
-          }
-
-        for (int i = startIndex; i < args.length; ++i)
-          {
-            try
+            if (args.length == 0)
               {
-                var fileName   = args[i];
-                var sourceFile = new File(fileName);
+                printUsage();
+                throw new FatalException("At least one arg required.");
+              }
 
-                if (!sourceFile.isFile())
+            if (args[0].startsWith("-"))
+             {
+                processOption(args[0]);
+                startIndex = 1;
+              }
+
+            for (int i = startIndex; i < args.length; ++i)
+              {
+                try
                   {
-                    // see if we can find the file by appending the suffix
-                    int index = fileName.lastIndexOf('.');
+                    var fileName   = args[i];
+                    var sourceFile = new File(fileName);
 
-                    if (index < 0 || !fileName.substring(index).equals(SUFFIX))
+                    if (!sourceFile.isFile())
                       {
-                        fileName  += SUFFIX;
-                        sourceFile = new File(fileName);
+                        // see if we can find the file by appending the suffix
+                        int index = fileName.lastIndexOf('.');
 
-                        if (!sourceFile.isFile())
+                        if (index < 0 || !fileName.substring(index).equals(SUFFIX))
+                          {
+                            fileName  += SUFFIX;
+                            sourceFile = new File(fileName);
+
+                            if (!sourceFile.isFile())
+                                throw new FatalException("File " + fileName + " not found");
+                          }
+                        else
+                          {
+                            // don't try to append the suffix
                             throw new FatalException("File " + fileName + " not found");
+                          }
                       }
-                    else
-                      {
-                        // don't try to append the suffix
-                        throw new FatalException("File " + fileName + " not found");
-                      }
+
+                    var assembler = new Assemble();
+                    assembler.assemble(sourceFile);
+                  }
+                catch (FatalException ex)
+                  {
+                    // report error and continue assembling
+                    errorHandler.reportFatalError(ex);
                   }
 
-                var assembler = new Assemble();
-                assembler.assemble(sourceFile);
+                System.out.println();
               }
-            catch (FatalException e)
-              {
-                // report error and continue compiling
-                var errorHandler = new ErrorHandler();
-                errorHandler.reportFatalError(e);
-              }
-
-            System.out.println();
+          }
+        catch (FatalException ex)
+          {
+            errorHandler.reportFatalError(ex);
           }
       }
 
@@ -159,6 +169,11 @@ public class Assemble
                     // no error recovery from errors detected during code generation
                     program.emit();
                   }
+                catch(FileNotFoundException ex)
+                  {
+                    var fatalException = new FatalException(ex.getMessage());
+                    errorHandler.reportFatalError(fatalException);
+                  }
               }
 
             if (errorHandler.errorsExist())
@@ -170,6 +185,7 @@ public class Assemble
       }
 
     private OutputStream getTargetOutputStream(File sourceFile)
+        throws FileNotFoundException
       {
         // get source file name minus the suffix
         var baseName = sourceFile.getName();
@@ -178,18 +194,8 @@ public class Assemble
             baseName = sourceFile.getName().substring(0, suffixIndex);
 
         var targetFileName = baseName + ".obj";
-
-        try
-          {
-            File targetFile = new File(sourceFile.getParent(), targetFileName);
-            return new BufferedOutputStream(new FileOutputStream(targetFile));
-          }
-        catch (IOException e)
-          {
-            e.printStackTrace();
-            System.exit(FAILURE);
-            return null;   // satisfies Java compiler but shouldn't be necessary
-          }
+        File targetFile = new File(sourceFile.getParent(), targetFileName);
+        return new BufferedOutputStream(new FileOutputStream(targetFile));
       }
 
     /**
@@ -210,14 +216,13 @@ public class Assemble
         System.out.println(message);
       }
 
-    private static void printUsageAndExit()
+    private static void printUsage()
       {
         System.err.println("Usage: assemble [option] file1 file2 ...");
         System.err.println("where the option is omitted or is one of the following:");
         System.err.println("-opt:off  Turns off all assembler optimizations");
         System.err.println("-opt:on   Turns on all assembler optimizations (default)");
         System.err.println();
-        System.exit(0);
       }
 
     private static void processOption(String option)
@@ -226,7 +231,11 @@ public class Assemble
           {
             case "-opt:off" -> optimize = false;
             case "-opt:on"  -> optimize = true;
-            default         -> printUsageAndExit();
+            default ->
+              {
+                printUsage();
+                throw new FatalException("Invalid option.");            
+              }
           }
       }
   }
