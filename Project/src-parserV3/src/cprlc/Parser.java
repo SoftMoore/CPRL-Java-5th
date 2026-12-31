@@ -321,11 +321,9 @@ public final class Parser
                         return (ConstValue) parseEnumConstValue();
                     else
                       {
-                        var errorPos = scanner.position();
                         var errorMsg = "Identifier \"" + idStr
-                                 + "\" is not valid as an expression.";
-
-                        throw error(errorPos, errorMsg);
+                                 + "\" is not valid as an initializer expression.";
+                        throw error(errorMsg);
                       }
                   }
                 else
