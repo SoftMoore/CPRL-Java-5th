@@ -138,7 +138,7 @@ Parsing complete.
 
 Parsing Incorrect_133.cprl...
 *** Syntax error detected near line 2, character 20:
-    Identifier "x" is not valid as an expression.
+    Identifier "x" is not valid as an initializer expression.
 *** Fatal exception: No error recovery -- parsing terminated.
 
 Parsing Incorrect_134.cprl...
