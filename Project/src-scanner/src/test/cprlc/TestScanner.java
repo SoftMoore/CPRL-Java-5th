@@ -2,6 +2,7 @@ package test.cprlc;
 
 import common.ErrorHandler;
 import common.FatalException;
+
 import cprlc.Scanner;
 import cprlc.Symbol;
 import cprlc.Token;
@@ -18,8 +19,6 @@ public class TestScanner
 
     public static void main(String[] args) throws IOException
       {
-        var errorHandler = new ErrorHandler();
-
         try
           {
             if (args.length != 1)
@@ -30,9 +29,10 @@ public class TestScanner
 
             out.println("initializing...");
 
-            var fileName   = args[0];
-            var sourceFile = new File(fileName);
-            var scanner    = new Scanner(sourceFile, 4, errorHandler);   // 4 lookahead tokens
+            var fileName     = args[0];
+            var sourceFile   = new File(fileName);
+            var errorHandler = new ErrorHandler();
+            var scanner      = new Scanner(sourceFile, 4, errorHandler);   // 4 lookahead tokens
             Token token;
 
             out.println("starting main loop...");
@@ -54,7 +54,7 @@ public class TestScanner
           }
         catch (FatalException ex)
           {
-            errorHandler.reportFatalError(ex);
+            new ErrorHandler().reportFatalError(ex);
           }
       }
 

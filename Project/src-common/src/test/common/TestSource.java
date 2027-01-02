@@ -13,8 +13,6 @@ public class TestSource
   {
     public static void main(String[] args) throws IOException
       {
-        var errorHandler = new ErrorHandler();
-
         try
           {
             if (args.length != 1)
@@ -45,7 +43,7 @@ public class TestSource
           }
         catch (FatalException ex)
           {
-            errorHandler.reportFatalError(ex);
+            new ErrorHandler().reportFatalError(ex);
           }
       }
 
